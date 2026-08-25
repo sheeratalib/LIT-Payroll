@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#081E22" />
+    <title>LDC Payroll — Demo MVP</title>
+    <style>
+      :root {
+        --ink: #132E32;
+        --ink-2: #234349;
+        --muted: #6D8082;
+        --line: #E6ECE9;
+        --paper: #FFFFFF;
+        --canvas: #F5F7F5;
+        --mint: #B7F2CB;
+        --mint-deep: #1E8A62;
+        --lemon: #E9F6A8;
+        --coral: #F6C1B5;
+        --sun: #F6DF88;
+        --blue: #D5E8FF;
+        --danger: #CC5340;
+        --shadow: 0 20px 45px rgba(19, 46, 50, .08);
+        --radius: 22px;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; color: var(--ink); background: var(--canvas); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      .hidden { display: none !important; }
+      .app-shell { min-height: 100vh; }
+      .login { min-height: 100vh; display: grid; grid-template-columns: 1.08fr .92fr; background: #F7F9F7; }
+      .login-copy { padding: clamp(34px, 7vw, 110px); display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+      .login-copy:before { content: ""; position: absolute; width: 460px; height: 460px; border-radius: 50%; background: var(--mint); bottom: -270px; left: -115px; opacity: .76; }
+      .login-copy:after { content: ""; position: absolute; width: 270px; height: 270px; border-radius: 50%; border: 42px solid var(--lemon); top: -125px; right: -75px; opacity: .7; }
+      .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 800; letter-spacing: -.55px; z-index: 1; }
+      .brand-mark { width: 33px; height: 33px; display: grid; place-items: center; color: #fff; border-radius: 11px; background: var(--ink); font-size: 13px; letter-spacing: -1px; }
+      .eyebrow { letter-spacing: .1em; color: var(--mint-deep); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+      .login-title { max-width: 650px; margin: 78px 0 24px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(48px, 6vw, 82px); line-height: .98; font-weight: 500; letter-spacing: -4px; z-index: 1; }
+      .login-title em { font-style: italic; color: var(--mint-deep); }
+      .login-sub { max-width: 490px; color: var(--muted); font-size: 16px; line-height: 1.7; z-index: 1; }
+      .promise { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 35px; font-weight: 700; font-size: 14px; z-index: 1; }
+      .promise span { padding: 9px 13px; border-radius: 999px; background: #fff; box-shadow: 0 8px 24px rgba(19,46,50,.06); }
+      .login-panel { background: var(--ink); color: #fff; padding: clamp(30px, 7vw, 85px); display: flex; align-items: center; }
+      .role-box { width: min(100%, 410px); margin: auto; }
+      .demo-pill { display: inline-flex; gap: 7px; align-items: center; padding: 7px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 99px; color: #D9E5E2; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+      .demo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); }
+      .role-box h2 { margin: 26px 0 9px; font-family: Georgia, serif; font-size: 35px; font-weight: 500; letter-spacing: -1.5px; }
+      .role-box > p { margin: 0 0 24px; color: #B6C8C4; line-height: 1.55; }
+      .role-btn { width: 100%; min-height: 90px; display: flex; align-items: center; gap: 16px; margin-top: 12px; padding: 16px; border: 1px solid rgba(255,255,255,.16); border-radius: 16px; color: white; background: rgba(255,255,255,.06); text-align: left; transition: .2s ease; }
+      .role-btn:hover { border-color: var(--mint); background: rgba(183,242,203,.12); transform: translateY(-2px); }
+      .role-icon { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 14px; color: var(--ink); background: var(--mint); font-size: 20px; }
+      .role-icon.hr { background: var(--lemon); }
+      .role-btn strong { display: block; font-size: 15px; }
+      .role-btn small { display: block; margin-top: 4px; color: #B6C8C4; font-size: 12px; }
+      .arrow { margin-left: auto; color: var(--mint); font-size: 22px; }
+      .fineprint { margin: 22px 0 0; color: #8EA4A0; font-size: 11px; line-height: 1.6; }
+      .auth-step > p, .role-step > p { margin: 0 0 24px; color: #B6C8C4; line-height: 1.55; }
+      .auth-form .field { margin: 14px 0; }
+      .auth-form .field label { display: block; margin-bottom: 7px; color: #C3D3CF; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+      .auth-form .field input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid rgba(255,255,255,.22); border-radius: 11px; outline-color: var(--mint); color: #fff; background: rgba(255,255,255,.08); }
+      .auth-form .field input::placeholder { color: #91A8A3; }
+      .auth-form .btn { width: 100%; margin-top: 7px; }
+      .auth-error { margin: 14px 0 -2px; padding: 10px 11px; border-radius: 10px; color: #FFD5CC; background: rgba(204,83,64,.2); font-size: 12px; line-height: 1.45; }
+      .auth-secondary { width: 100%; margin-top: 11px; color: #D7E6E2; background: transparent; border: 1px solid rgba(255,255,255,.22); }
+      .auth-secondary:hover { color: var(--ink); background: #fff; }
+      .auth-meta { margin-top: 19px !important; color: #8EA4A0 !important; font-size: 11px; }
+
+      .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(18px, 4vw, 60px); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.92); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; }
+      .topbar .brand { font-size: 17px; }
+      .topbar-actions { display: flex; align-items: center; gap: 12px; }
+      .demo-label { display: inline-flex; padding: 6px 10px; border-radius: 99px; background: #EFF4ED; color: #4E6768; font-size: 10px; font-weight: 800; letter-spacing: .05em; }
+      .avatar { width: 35px; height: 35px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; font-size: 12px; }
+      .layout { max-width: 1420px; margin: 0 auto; padding: 34px clamp(18px, 4vw, 60px) 60px; }
+      .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 10px 0 28px; }
+      .section-head h1 { margin: 5px 0 0; font-family: Georgia, serif; font-size: clamp(31px, 4vw, 48px); font-weight: 500; letter-spacing: -2.1px; }
+      .section-head h1 span { color: var(--mint-deep); font-style: italic; }
+      .section-head p { margin: 0; color: var(--muted); font-size: 14px; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 15px; border: 0; border-radius: 11px; background: var(--ink); color: #fff; font-weight: 750; font-size: 13px; transition: .2s; }
+      .btn:hover { background: #24484D; transform: translateY(-1px); }
+      .btn.secondary { color: var(--ink); background: #fff; border: 1px solid var(--line); }
+      .btn.mint { background: var(--mint); color: var(--ink); }
+      .btn.mint:hover { background: #9CE9B8; }
+      .icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+      .employee-hero { display: grid; grid-template-columns: minmax(0, 1fr) 340px; overflow: hidden; border-radius: var(--radius); background: var(--ink); color: #fff; box-shadow: var(--shadow); }
+      .employee-hero-copy { min-height: 205px; padding: 30px; position: relative; overflow: hidden; }
+      .employee-hero-copy:after { content: ""; position: absolute; width: 250px; height: 250px; right: -70px; bottom: -135px; border: 32px solid var(--mint); border-radius: 50%; opacity: .8; }
+      .employee-hero h2 { margin: 7px 0; font-family: Georgia, serif; font-size: 29px; font-weight: 500; letter-spacing: -1.2px; }
+      .employee-hero p { max-width: 520px; margin: 0; color: #B5C8C4; font-size: 14px; line-height: 1.6; }
+      .period { display: inline-flex; align-items: center; gap: 8px; margin-top: 26px; padding: 8px 11px; border-radius: 9px; background: rgba(255,255,255,.10); font-size: 12px; font-weight: 700; }
+      .pay-status { padding: 27px; background: var(--mint); color: var(--ink); }
+      .pay-status .tiny { color: #4C7167; }
+      .status-num { margin: 12px 0 3px; font-family: Georgia, serif; font-size: 31px; font-weight: 500; letter-spacing: -1.6px; }
+      .pay-status p { color: #42675D; font-size: 12px; line-height: 1.5; }
+      .tiny { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      .data-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 24px; }
+      .data-card { min-height: 156px; padding: 19px; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); transition: .2s; }
+      .data-card:hover { box-shadow: 0 12px 28px rgba(19,46,50,.06); transform: translateY(-2px); }
+      .data-card .data-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: #EEF5F0; font-size: 17px; }
+      .data-card:nth-child(2) .data-icon { background: #F8F2D9; }
+      .data-card:nth-child(3) .data-icon { background: #F9E9E6; }
+      .data-card:nth-child(4) .data-icon { background: #EAF0FA; }
+      .data-card h3 { margin: 15px 0 3px; font-size: 13px; }
+      .data-card p { margin: 0; color: var(--muted); font-size: 12px; }
+      .data-card button { margin-top: 14px; padding: 0; border: 0; background: transparent; color: var(--mint-deep); font-weight: 800; font-size: 12px; }
+      .main-grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: 24px; margin-top: 24px; }
+      .panel { padding: 23px; border: 1px solid var(--line); border-radius: 19px; background: #fff; }
+      .panel h2 { margin: 4px 0 0; font-size: 19px; letter-spacing: -.5px; }
+      .panel-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+      .panel-sub { color: var(--muted); font-size: 12px; }
+      .record { display: grid; grid-template-columns: 45px 1fr auto; gap: 13px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line); }
+      .record:first-of-type { border-top: 0; }
+      .record-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: #F0F6F2; font-weight: 800; font-size: 13px; }
+      .record strong, .record small { display: block; }
+      .record strong { font-size: 13px; }
+      .record small { margin-top: 3px; color: var(--muted); font-size: 11px; }
+      .record time { color: var(--muted); font-size: 11px; }
+      .state { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 10px; font-weight: 800; }
+      .state:before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+      .state.good { color: var(--mint-deep); }
+      .state.warn { color: #B67D18; }
+      .state.danger { color: var(--danger); }
+      .next-card { background: #F1F6F3; border: 0; }
+      .next-card p { margin: 7px 0 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      .deadline { padding: 13px; border-radius: 13px; color: #32574D; background: var(--mint); }
+      .deadline strong { display: block; color: var(--ink); font-size: 18px; }
+      .deadline span { display: block; margin-top: 3px; font-size: 11px; }
+
+      .hr-hero { display: flex; align-items: stretch; gap: 1px; overflow: hidden; border-radius: var(--radius); background: #24464B; box-shadow: var(--shadow); }
+      .hr-intro { flex: 1; min-width: 260px; padding: 30px; background: var(--ink); color: white; }
+      .hr-intro h2 { margin: 7px 0; font-family: Georgia, serif; font-size: 29px; font-weight: 500; letter-spacing: -1.2px; }
+      .hr-intro p { margin: 0; color: #B5C8C4; font-size: 13px; line-height: 1.6; }
+      .hr-intro .btn { margin-top: 20px; }
+      .metric { flex: 0 1 220px; min-width: 170px; padding: 26px 23px; color: white; background: #24464B; }
+      .metric:nth-child(3) { background: #2B5750; }
+      .metric:nth-child(4) { color: var(--ink); background: var(--mint); }
+      .metric-value { margin: 12px 0 5px; font-family: Georgia, serif; font-size: 27px; letter-spacing: -1.4px; }
+      .metric p { margin: 0; opacity: .72; font-size: 11px; line-height: 1.45; }
+      .metric .tiny { opacity: .7; }
+      .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-top: 23px; }
+      .summary-card { padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+      .summary-card span { color: var(--muted); font-size: 11px; }
+      .summary-card strong { display: block; margin: 8px 0 4px; font-size: 20px; letter-spacing: -.7px; }
+      .summary-card small { font-size: 10px; color: var(--mint-deep); }
+      .hr-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; margin-top: 24px; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th { padding: 0 10px 12px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+      td { padding: 13px 10px; border-top: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+      td:first-child { font-weight: 750; }
+      .text-btn { padding: 5px 0; border: 0; color: var(--mint-deep); background: transparent; font-size: 12px; font-weight: 800; }
+      .audit-card { color: #fff; border: 0; background: var(--ink); }
+      .audit-card h2 { color: white; }
+      .audit-card .panel-sub { color: #A9BFBB; }
+      .audit-item { display: flex; gap: 11px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.14); }
+      .audit-icon { width: 25px; height: 25px; flex: 0 0 25px; display: grid; place-items: center; border-radius: 8px; color: var(--ink); background: var(--sun); font-size: 13px; }
+      .audit-item.danger .audit-icon { background: var(--coral); }
+      .audit-item strong, .audit-item span { display: block; }
+      .audit-item strong { font-size: 12px; }
+      .audit-item span { margin-top: 4px; color: #B5C8C4; font-size: 11px; line-height: 1.45; }
+      .progress-row { display: flex; justify-content: space-between; margin: 20px 0 8px; color: #C1D3D0; font-size: 11px; }
+      .progress { height: 6px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.16); }
+      .progress > i { display: block; width: 90.8%; height: 100%; border-radius: inherit; background: var(--mint); }
+      .prototype-note { display: flex; align-items: start; gap: 10px; margin-top: 24px; padding: 14px 16px; border: 1px solid #D8E6DA; border-radius: 14px; color: #56716B; background: #EDF5EF; font-size: 11px; line-height: 1.5; }
+      .prototype-note b { color: var(--ink); }
+
+      .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px; background: rgba(10,28,31,.55); backdrop-filter: blur(4px); }
+      .modal { width: min(100%, 510px); max-height: calc(100vh - 36px); overflow: auto; padding: 25px; border-radius: 20px; background: #fff; box-shadow: 0 25px 70px rgba(0,0,0,.28); }
+      .modal-head { display: flex; align-items: start; justify-content: space-between; gap: 20px; }
+      .modal h2 { margin: 5px 0 0; font-family: Georgia, serif; font-size: 26px; font-weight: 500; letter-spacing: -1px; }
+      .modal .intro { margin: 10px 0 21px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      .field { margin: 15px 0; }
+      .field label { display: block; margin-bottom: 7px; color: #526769; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+      .field input, .field select { width: 100%; height: 43px; padding: 0 12px; border: 1px solid #D8E1DD; border-radius: 10px; color: var(--ink); background: #fff; outline-color: var(--mint-deep); }
+      .field input[type=file] { padding: 10px; font-size: 11px; }
+      .form-actions { display: flex; justify-content: end; gap: 9px; margin-top: 23px; }
+      .success-panel { margin-top: 18px; padding: 16px; border-radius: 14px; color: #356154; background: #E5F5E9; font-size: 13px; line-height: 1.5; }
+      .payslip { overflow: hidden; padding: 0; }
+      .payslip-top { padding: 27px; color: #fff; background: var(--ink); }
+      .payslip-top .brand { font-size: 15px; }
+      .payslip-top h2 { margin-top: 27px; color: #fff; }
+      .payslip-close { position: absolute; top: 16px; right: 16px; z-index: 1; border-color: rgba(255,255,255,.28); color: #fff; background: rgba(255,255,255,.12); }
+      .payslip-close:hover { color: var(--ink); background: var(--mint); }
+      .payslip-body { padding: 25px; }
+      .payee { display: flex; justify-content: space-between; gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+      .payee strong, .payee span { display: block; }
+      .payee strong { font-size: 14px; }
+      .payee span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+      .slip-label { margin: 19px 0 4px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      .slip-line { display: flex; justify-content: space-between; padding: 11px 0; color: #5D7172; font-size: 13px; }
+      .slip-line.total { margin-top: 7px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 800; font-size: 16px; }
+      .slip-line.employer { color: #527669; }
+      .payslip-actions { display: flex; gap: 10px; padding: 0 25px 6px; }
+      .payslip-actions .btn { flex: 1; }
+      .slip-disclaimer { padding: 14px 25px 23px; color: #7C8E8B; font-size: 10px; line-height: 1.5; }
+      .toast { position: fixed; bottom: 22px; right: 22px; z-index: 30; display: flex; align-items: center; gap: 9px; max-width: 360px; padding: 13px 16px; border-radius: 12px; color: #fff; background: var(--ink); box-shadow: var(--shadow); font-size: 12px; font-weight: 700; transform: translateY(100px); opacity: 0; transition: .3s; }
+      .toast.show { transform: translateY(0); opacity: 1; }
+      .toast i { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); background: var(--mint); font-style: normal; }
+      @media (max-width: 1050px) { .data-grid, .summary-grid { grid-template-columns: repeat(2, 1fr); } .hr-hero { flex-wrap: wrap; } .hr-intro { flex-basis: 100%; } .metric { flex: 1; } }
+      @media (max-width: 780px) { .login { grid-template-columns: 1fr; } .login-copy { min-height: 455px; } .login-panel { padding: 38px 24px; } .login-title { margin-top: 55px; letter-spacing: -2.8px; } .employee-hero, .main-grid, .hr-grid { grid-template-columns: 1fr; } .employee-hero .pay-status { padding: 23px 30px; } .section-head { align-items: start; flex-direction: column; } .section-head .btn { width: 100%; } .topbar { padding: 0 18px; } .topbar .demo-label { display: none; } .hr-hero { display: grid; grid-template-columns: 1fr 1fr; } .hr-intro { grid-column: 1 / -1; } .metric { min-width: 0; } }
+      @media (max-width: 460px) { .data-grid, .summary-grid, .hr-hero { grid-template-columns: 1fr; } .metric { min-height: 115px; } .record { grid-template-columns: 39px 1fr; } .record time { grid-column: 2; } .record .state { grid-column: 2; } .topbar-actions { gap: 7px; } }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="loginView" class="login">
+        <div class="login-copy">
+          <div class="brand"><span class="brand-mark">ldc</span> LDC Payroll</div>
+          <div class="eyebrow" style="margin-top: 58px">Payroll, made human</div>
+          <h1 class="login-title">Less admin.<br><em>More clarity.</em></h1>
+          <p class="login-sub">A calmer payroll workspace for ambitious Malaysian teams. Submit, review and prepare payroll in one focused flow.</p>
+          <div class="promise"><span>Employees submit</span><span>HR reviews</span><span>Payroll is ready</span></div>
+        </div>
+        <div class="login-panel">
+          <div class="role-box">
+            <div id="authStep" class="auth-step">
+              <div class="demo-pill"><i class="demo-dot"></i> LOCAL DEMO ACCESS</div>
+              <h2>Sign in to LDC.</h2>
+              <p>Use the local demo account on this browser to access the prototype workspace.</p>
+              <form id="signInForm" class="auth-form" novalidate>
+                <div class="field"><label for="loginUsername">Username</label><input id="loginUsername" name="username" type="text" autocomplete="username" maxlength="32" required placeholder="Your username" /></div>
+                <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required placeholder="Your password" /></div>
+                <p id="loginError" class="auth-error hidden" role="alert">Invalid username or password.</p>
+                <button class="btn mint" type="submit">Sign in securely</button>
+              </form>
+              <button id="setupAccountBtn" class="btn auth-secondary" type="button">Create local demo account</button>
+              <p class="auth-meta">Passwords are never stored in plain text. This local browser demo is not a production identity system.</p>
+            </div>
+            <div id="roleStep" class="role-step hidden">
+              <div class="demo-pill"><i class="demo-dot"></i> INTERACTIVE PROTOTYPE</div>
+              <h2>Welcome to LDC.</h2>
+              <p>Choose a demo workspace to explore the payroll flow.</p>
+              <button class="role-btn" data-role="employee"><span class="role-icon">◒</span><span><strong>Employee portal</strong><small>Submit attendance, leave, MC and overtime.</small></span><b class="arrow">→</b></button>
+              <button class="role-btn" data-role="hr"><span class="role-icon hr">✦</span><span><strong>HR / PIC command centre</strong><small>Review submissions and finalise payroll.</small></span><b class="arrow">→</b></button>
+              <p class="fineprint">Demo data only. Calculations are illustrative and not Malaysian statutory payroll advice or compliance processing.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="appView" class="hidden">
+        <header class="topbar">
+          <button class="brand" style="border:0;background:transparent;color:var(--ink)" aria-label="Return to role selection" data-action="logout"><span class="brand-mark">ldc</span> LDC Payroll</button>
+          <div class="topbar-actions"><span class="demo-label">DEMO / NOT STATUTORY COMPLIANT</span><button class="avatar" id="userAvatar" data-action="logout" title="Switch workspace">AM</button></div>
+        </header>
+
+        <section id="employeeView" class="layout hidden">
+          <div class="section-head">
+            <div><div class="eyebrow">Good morning, Aisha</div><h1>Your August, <span>at a glance.</span></h1><p>Keep your payroll information accurate before the 25 August cutoff.</p></div>
+            <button class="btn secondary" data-action="payslip">◫ View payslip</button>
+          </div>
+          <section class="employee-hero">
+            <div class="employee-hero-copy"><div class="tiny" style="color:var(--mint)">August 2026 payroll</div><h2>Your details are nearly ready.</h2><p>We’ll notify you if HR needs anything else. Your MC submission is currently being reviewed.</p><div class="period">◷ Cutoff: 25 Aug 2026, 5:00 PM</div></div>
+            <div class="pay-status"><div class="tiny">Payroll status</div><div class="status-num" id="employeeStatus">Pending review</div><p id="employeeStatusHelp">HR is checking your August submissions.</p></div>
+          </section>
+          <section class="data-grid">
+            <article class="data-card"><div class="data-icon">✓</div><h3>Attendance</h3><p id="attendanceText">21 of 21 days confirmed</p><button data-action="attendance">View record →</button></article>
+            <article class="data-card"><div class="data-icon">☼</div><h3>Annual leave</h3><p>2 days taken this month</p><button data-action="leave">Apply for leave →</button></article>
+            <article class="data-card"><div class="data-icon">✚</div><h3>Medical certificate</h3><p id="mcText">1 file pending review</p><button data-action="mc">Upload / submit →</button></article>
+            <article class="data-card"><div class="data-icon">↗</div><h3>Overtime</h3><p id="otText">6 hours submitted</p><button data-action="ot">Submit overtime →</button></article>
+          </section>
+          <section class="main-grid">
+            <article class="panel"><div class="panel-top"><div><div class="eyebrow">August activity</div><h2>Latest submissions</h2></div><span class="panel-sub">Updated today</span></div>
+              <div class="record"><div class="record-mark">MC</div><div><strong>Medical certificate submitted</strong><small>18 Aug · Klinik Kesihatan Bangsar</small></div><span class="state warn">Reviewing</span></div>
+              <div class="record"><div class="record-mark">OT</div><div><strong>Overtime logged</strong><small>16 Aug · 3.0 hours</small></div><span class="state good">Received</span></div>
+              <div class="record"><div class="record-mark">AL</div><div><strong>Annual leave approved</strong><small>12–13 Aug · 2 days</small></div><span class="state good">Approved</span></div>
+              <div class="record"><div class="record-mark">AT</div><div><strong>Attendance month confirmed</strong><small>1–21 Aug · 21 working days</small></div><span class="state good">Complete</span></div>
+            </article>
+            <aside class="panel next-card"><div class="eyebrow">Your next step</div><h2>All set for now.</h2><p>Your latest payroll information has been received. HR will contact you only if a correction is needed.</p><div class="deadline"><strong>25 Aug, 5:00 PM</strong><span>August payroll cutoff</span></div><button class="btn mint" style="width:100%;margin-top:15px" data-action="payslip">Preview demo payslip</button></aside>
+          </section>
+          <div class="prototype-note"><span>ⓘ</span><span><b>Prototype notice:</b> Figures and statuses are representative demo data. This MVP does not calculate or submit real KWSP, PERKESO, EIS, PCB/MTD or bank payments.</span></div>
+        </section>
+
+        <section id="hrView" class="layout hidden">
+          <div class="section-head"><div><div class="eyebrow">Payroll command centre</div><h1>August 2026 <span>payroll.</span></h1><p>Review exceptions, resolve employee records and prepare the month for approval.</p></div><button id="finaliseBtn" class="btn mint" data-action="finalise">✓ Finalise payroll</button></div>
+          <section class="hr-hero">
+            <div class="hr-intro"><div class="tiny" style="color:var(--mint)">Payroll progress</div><h2 id="payrollTitle">79 of 87 employees ready</h2><p id="payrollDescription">Resolve the remaining records before finalisation. Our demo audit has highlighted 2 issues requiring attention.</p><button class="btn secondary" data-action="reviewFirst">Review exceptions →</button></div>
+            <div class="metric"><div class="tiny">Gross payroll</div><div class="metric-value">RM286,400</div><p>Includes salaries, allowances and approved OT.</p></div>
+            <div class="metric"><div class="tiny">Employer cost</div><div class="metric-value">RM318,910</div><p>Includes RM32,510 illustrative employer KWSP contribution.</p></div>
+            <div class="metric"><div class="tiny">Net payroll</div><div class="metric-value">RM244,880</div><p>Includes demo employee KWSP and other deductions.</p></div>
+          </section>
+          <section class="summary-grid">
+            <article class="summary-card"><span>Employees</span><strong>87</strong><small>2 new this month</small></article>
+            <article class="summary-card"><span>Ready</span><strong id="readyCount">79</strong><small id="readyHelp">90.8% complete</small></article>
+            <article class="summary-card"><span>Need review</span><strong id="reviewCount">6</strong><small style="color:#B67D18">3 missing submissions</small></article>
+            <article class="summary-card"><span>Issues</span><strong id="issueCount">2</strong><small style="color:#CC5340">Action required</small></article>
+          </section>
+          <section class="hr-grid">
+            <article class="panel"><div class="panel-top"><div><div class="eyebrow">Employee records</div><h2>Payroll review queue</h2></div><button class="icon-btn" data-action="filter" title="Filter employee records">⌘</button></div><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Submission status</th><th>Monthly gross</th><th></th></tr></thead><tbody id="employeeTable">
+              <tr data-person="Aisha Malik"><td>Aisha Malik</td><td><span class="state warn">MC review</span></td><td>RM4,320</td><td><button class="text-btn" data-action="review" data-person="Aisha Malik">Review</button></td></tr>
+              <tr data-person="Ali Rahman"><td>Ali Rahman</td><td><span class="state danger">OT anomaly</span></td><td>RM5,870</td><td><button class="text-btn" data-action="review" data-person="Ali Rahman">Review</button></td></tr>
+              <tr data-person="Mei Ling Tan"><td>Mei Ling Tan</td><td><span class="state warn">Attendance missing</span></td><td>RM3,950</td><td><button class="text-btn" data-action="review" data-person="Mei Ling Tan">Review</button></td></tr>
+              <tr data-person="Daniel Wong"><td>Daniel Wong</td><td><span class="state good">Ready</span></td><td>RM6,120</td><td><button class="text-btn" data-action="review" data-person="Daniel Wong">View</button></td></tr>
+              <tr data-person="Nur Farah"><td>Nur Farah</td><td><span class="state good">Ready</span></td><td>RM4,780</td><td><button class="text-btn" data-action="review" data-person="Nur Farah">View</button></td></tr>
+            </tbody></table></div><button class="text-btn" style="margin-top:14px" data-action="filter">View all 87 employees →</button></article>
+            <aside class="panel audit-card" id="auditPanel"><div class="panel-top"><div><div class="tiny" style="color:var(--mint)">AI-style payroll audit</div><h2>Requires your attention</h2></div><span style="font-size:20px">✦</span></div>
+              <div class="audit-item danger"><div class="audit-icon">!</div><div><strong>Ali's OT is 72% higher than average</strong><span>12.5 additional hours compared with his 3-month average.</span></div></div>
+              <div class="audit-item"><div class="audit-icon">!</div><div><strong>Aisha's MC overlaps attendance</strong><span>MC on 18 Aug; attendance record is also marked present.</span></div></div>
+              <div class="audit-item"><div class="audit-icon">?</div><div><strong>3 employees are missing submissions</strong><span>Attendance confirmation is still needed before cutoff.</span></div></div>
+              <div class="progress-row"><span>Payroll readiness</span><span id="progressText">90.8%</span></div><div class="progress"><i id="progressBar"></i></div>
+            </aside>
+          </section>
+          <div class="prototype-note"><span>ⓘ</span><span><b>Prototype notice:</b> This demo uses fixed, deterministic example figures only. The configured KWSP demo rule is 11% employee contribution; employer contribution is 13% for monthly salary up to RM5,000 and 12% above RM5,000. LDC Payroll does not yet perform statutory submissions, compliance validation or payment processing.</span></div>
+        </section>
+      </section>
+    </main>
+
+    <div id="modalRoot" class="hidden"></div>
+    <div id="toast" class="toast"><i>✓</i><span id="toastText">Saved</span></div>
+
+    <script>
+      const AUTH_STORAGE_KEY = 'ldc_demo_auth_v1';
+      const PAYROLL_STORAGE_KEY = 'ldc_demo_payroll_v1';
+      const PBKDF2_ITERATIONS = 210000;
+      const REVIEWABLE_EMPLOYEES = ['Aisha Malik', 'Ali Rahman', 'Mei Ling Tan'];
+      const state = { role: null, username: null, cryptoKey: null, finalised: false, attendance: 21, ot: 6, mcCount: 1, resolved: new Set() };
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+      const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;', '=': '&#61;', '/': '&#47;' };
+      function encodeHtml(value, maxLength = 160) {
+        return String(value ?? '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLength).replace(/[&<>"'`=\/]/g, char => htmlEntities[char]);
+      }
+      function normaliseUsername(value) {
+        const username = String(value ?? '').trim().toLowerCase();
+        return /^[a-z0-9._-]{3,32}$/.test(username) ? username : '';
+      }
+      function sanitiseDate(value) {
+        const date = String(value ?? '').trim();
+        return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
+      }
+      function sanitiseNumber(value, min = 0, max = 1000000) {
+        const source = String(value ?? '').trim();
+        if (!source) return null;
+        const number = Number(source.replace(/[^0-9.-]/g, ''));
+        return Number.isFinite(number) && number >= min && number <= max ? number : null;
+      }
+      function sanitisePayrollForm(form) {
+        const clean = {};
+        $$('input:not([type="file"]), select, textarea', form).forEach(field => {
+          const key = field.name || field.id || 'field';
+          if (field.type === 'number' || /(salary|amount|hours|rate|pay)/i.test(key)) clean[key] = sanitiseNumber(field.value);
+          else if (field.type === 'date') clean[key] = sanitiseDate(field.value);
+          else clean[key] = encodeHtml(field.value);
+        });
+        return clean;
+      }
+      function toBase64(bytes) { let binary = ''; bytes.forEach(byte => { binary += String.fromCharCode(byte); }); return btoa(binary); }
+      function fromBase64(value) { const binary = atob(value); return Uint8Array.from(binary, character => character.charCodeAt(0)); }
+      function readStoredJson(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } }
+      function getAuthRecord() {
+        const record = readStoredJson(AUTH_STORAGE_KEY);
+        return record && typeof record.username === 'string' && typeof record.salt === 'string' && typeof record.verifier === 'string' ? record : null;
+      }
+      async function deriveKeyMaterial(password, salt) {
+        if (!globalThis.crypto?.subtle) throw new Error('Web Crypto unavailable');
+        const passwordKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+        return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' }, passwordKey, 256));
+      }
+      async function importPayrollKey(material) { return crypto.subtle.importKey('raw', material, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); }
+      function constantTimeEqual(left, right) {
+        let difference = left.length ^ right.length;
+        const length = Math.max(left.length, right.length);
+        for (let index = 0; index < length; index += 1) difference |= (left[index % left.length] || 0) ^ (right[index % right.length] || 0);
+        return difference === 0;
+      }
+      function setLoginError(show) { $('#loginError').classList.toggle('hidden', !show); }
+      function resetDemoState() { state.finalised = false; state.attendance = 21; state.ot = 6; state.mcCount = 1; state.resolved = new Set(); }
+      function renderStoredState() {
+        $('#attendanceText').textContent = `${state.attendance} of 21 days confirmed`;
+        $('#mcText').textContent = `${state.mcCount} file${state.mcCount === 1 ? '' : 's'} pending review`;
+        $('#otText').textContent = `${state.ot} hours submitted`;
+        updateHR();
+      }
+      async function persistSecurePayrollState() {
+        if (!state.cryptoKey) return;
+        const payload = JSON.stringify({ attendance: state.attendance, ot: state.ot, mcCount: state.mcCount, finalised: state.finalised, resolved: [...state.resolved] });
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, state.cryptoKey, new TextEncoder().encode(payload));
+        try { localStorage.setItem(PAYROLL_STORAGE_KEY, JSON.stringify({ version: 1, iv: toBase64(iv), ciphertext: toBase64(new Uint8Array(ciphertext)) })); } catch { toast('Payroll changes could not be stored on this browser.'); }
+      }
+      async function restoreSecurePayrollState() {
+        const encrypted = readStoredJson(PAYROLL_STORAGE_KEY);
+        if (!encrypted?.iv || !encrypted?.ciphertext || !state.cryptoKey) return;
+        try {
+          const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(encrypted.iv) }, state.cryptoKey, fromBase64(encrypted.ciphertext));
+          const saved = JSON.parse(new TextDecoder().decode(plaintext));
+          state.attendance = sanitiseNumber(saved.attendance, 0, 31) ?? 21;
+          state.ot = sanitiseNumber(saved.ot, 0, 300) ?? 6;
+          state.mcCount = sanitiseNumber(saved.mcCount, 0, 20) ?? 1;
+          state.finalised = saved.finalised === true;
+          state.resolved = new Set(Array.isArray(saved.resolved) ? saved.resolved.filter(person => REVIEWABLE_EMPLOYEES.includes(person)) : []);
+          renderStoredState();
+        } catch { resetDemoState(); }
+      }
+      function showAuthStep() {
+        closeModal(); setLoginError(false); $('#signInForm').reset(); $('#roleStep').classList.add('hidden'); $('#authStep').classList.remove('hidden');
+        $('#setupAccountBtn').classList.toggle('hidden', Boolean(getAuthRecord()));
+      }
+      function showRoleStep() { setLoginError(false); $('#signInForm').reset(); $('#authStep').classList.add('hidden'); $('#roleStep').classList.remove('hidden'); }
+      function showSetupAccount() {
+        openModal(`${modalHeader('Local demo access', 'Create your account')}<p class="intro">Your password will be converted to a salted verifier and is never saved in readable form. This account works only in this browser.</p><form id="setupAccountForm"><div class="field"><label>Username</label><input id="setupUsername" name="username" required maxlength="32" autocomplete="username" placeholder="e.g. sheera.hr"></div><div class="field"><label>Password</label><input id="setupPassword" name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters"></div><div class="field"><label>Confirm password</label><input id="setupConfirmPassword" name="confirmPassword" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="Repeat your password"></div><p id="setupError" class="auth-error hidden" role="alert"></p><div class="form-actions"><button class="btn secondary" type="button" data-close-modal>Cancel</button><button class="btn" type="submit">Create secure access</button></div></form>`);
+        $('#setupAccountForm').addEventListener('submit', createLocalAccount);
+      }
+      async function createLocalAccount(event) {
+        event.preventDefault();
+        const form = event.currentTarget; const username = normaliseUsername($('#setupUsername').value); let password = $('#setupPassword').value; const confirmPassword = $('#setupConfirmPassword').value;
+        const error = message => { $('#setupError').textContent = message; $('#setupError').classList.remove('hidden'); };
+        if (!username) return error('Use 3–32 letters, numbers, dots, hyphens or underscores for the username.');
+        if (password.length < 12) return error('Use a password with at least 12 characters.');
+        if (password !== confirmPassword) return error('Passwords do not match.');
+        try {
+          const salt = crypto.getRandomValues(new Uint8Array(16)); const material = await deriveKeyMaterial(password, salt);
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ version: 1, username, salt: toBase64(salt), verifier: toBase64(material) }));
+          state.username = username; state.cryptoKey = await importPayrollKey(material); form.reset(); password = ''; closeModal(); showRoleStep(); toast('Local demo access created.');
+        } catch { form.reset(); password = ''; error('Secure local access could not be created on this browser.'); }
+      }
+      async function signIn(event) {
+        event.preventDefault();
+        const form = event.currentTarget; const username = normaliseUsername($('#loginUsername').value); let password = $('#loginPassword').value; const record = getAuthRecord();
+        try {
+          if (!record || !username || !password || username !== record.username) throw new Error('Invalid credentials');
+          const material = await deriveKeyMaterial(password, fromBase64(record.salt));
+          if (!constantTimeEqual(material, fromBase64(record.verifier))) throw new Error('Invalid credentials');
+          state.username = username; state.cryptoKey = await importPayrollKey(material); await restoreSecurePayrollState(); form.reset(); password = ''; showRoleStep();
+        } catch { form.reset(); password = ''; setLoginError(true); $('#loginUsername').focus(); }
+      }
+
+      function showRole(role) {
+        state.role = role;
+        $('#loginView').classList.add('hidden'); $('#appView').classList.remove('hidden');
+        $('#employeeView').classList.toggle('hidden', role !== 'employee');
+        $('#hrView').classList.toggle('hidden', role !== 'hr');
+        $('#userAvatar').textContent = role === 'hr' ? 'HR' : 'AM';
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+      function logout() { state.role = null; state.username = null; state.cryptoKey = null; resetDemoState(); $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden'); showAuthStep(); }
+      function toast(message) { $('#toastText').textContent = message; $('#toast').classList.add('show'); clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 3500); }
+      function openModal(content) {
+        const modalRoot = $('#modalRoot');
+        modalRoot.innerHTML = `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true">${content}</section></div>`;
+        modalRoot.classList.remove('hidden');
+        $$('[data-close-modal]', modalRoot).forEach(button => button.addEventListener('click', closeModal));
+        $('.modal-backdrop', modalRoot).addEventListener('click', event => {
+          if (event.target === event.currentTarget) closeModal();
+        });
+      }
+      function closeModal() { $('#modalRoot').classList.add('hidden'); $('#modalRoot').innerHTML = ''; }
+      function modalHeader(eyebrow, title) { return `<div class="modal-head"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2></div><button class="icon-btn" data-close-modal aria-label="Close">×</button></div>`; }
+      const payslipData = {
+        employee: 'Aisha Malik', id: 'EMP-1024', title: 'Customer Success Executive', period: 'August 2026', paidOn: '31 Aug 2026',
+        basic: 4000, allowance: 250, overtime: 70, employeeKwspRate: 0.11
+      };
+      const formatRM = amount => `RM${amount.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      function getPayslipTotals() {
+        const gross = payslipData.basic + payslipData.allowance + payslipData.overtime;
+        const employeeKwsp = payslipData.basic * payslipData.employeeKwspRate;
+        const employerKwspRate = payslipData.basic > 5000 ? 0.12 : 0.13;
+        const employerKwsp = payslipData.basic * employerKwspRate;
+        return { gross, employeeKwsp, employerKwsp, employerKwspRate, net: gross - employeeKwsp, employerCost: gross + employerKwsp };
+      }
+      function showPayslip() {
+        const totals = getPayslipTotals();
+        openModal(`<section class="payslip"><button class="icon-btn payslip-close" data-close-modal aria-label="Close payslip">×</button><div class="payslip-top"><div class="brand"><span class="brand-mark" style="background:var(--mint);color:var(--ink)">ldc</span> LDC Payroll</div><div class="tiny" style="color:var(--mint);margin-top:27px">Demo payslip</div><h2>${payslipData.period}</h2></div><div class="payslip-body"><div class="payee"><div><strong>${payslipData.employee}</strong><span>${payslipData.title} · ${payslipData.id}</span></div><div style="text-align:right"><strong>${payslipData.paidOn}</strong><span>Illustrative only</span></div></div><div style="padding-top:12px"><div class="slip-label">Earnings</div><div class="slip-line"><span>Basic salary</span><span>${formatRM(payslipData.basic)}</span></div><div class="slip-line"><span>Transport allowance</span><span>${formatRM(payslipData.allowance)}</span></div><div class="slip-line"><span>Approved overtime</span><span>${formatRM(payslipData.overtime)}</span></div><div class="slip-line"><span>Gross pay</span><span>${formatRM(totals.gross)}</span></div><div class="slip-label">Employee deduction</div><div class="slip-line"><span>KWSP employee contribution (11% of basic)</span><span>− ${formatRM(totals.employeeKwsp)}</span></div><div class="slip-line total"><span>Demo net pay</span><span>${formatRM(totals.net)}</span></div><div class="slip-label">Employer contribution (not deducted from pay)</div><div class="slip-line employer"><span>KWSP employer contribution (${totals.employerKwspRate * 100}% of basic)</span><span>${formatRM(totals.employerKwsp)}</span></div><div class="slip-line employer"><span>Illustrative employer cost</span><span>${formatRM(totals.employerCost)}</span></div></div></div><div class="payslip-actions"><button class="btn mint" data-action="downloadPayslip">↓ Generate PDF payslip</button></div><div class="slip-disclaimer">KWSP figures use the prototype rule you supplied: employee 11%; employer 13% for salary at or below RM5,000 and 12% above RM5,000. This is a demo calculation only, not a statutory-compliant payslip or real payment evidence.</div></section>`);
+      }
+      function pdfEscape(value) { return String(value).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+      function generatePayslipPdf() {
+        const totals = getPayslipTotals();
+        const rows = [
+          ['Basic salary', formatRM(payslipData.basic)], ['Transport allowance', formatRM(payslipData.allowance)], ['Approved overtime', formatRM(payslipData.overtime)], ['Gross pay', formatRM(totals.gross)],
+          ['KWSP employee contribution (11% of basic)', `- ${formatRM(totals.employeeKwsp)}`], ['Demo net pay', formatRM(totals.net)],
+          [`KWSP employer contribution (${totals.employerKwspRate * 100}% of basic)`, formatRM(totals.employerKwsp)], ['Illustrative employer cost', formatRM(totals.employerCost)]
+        ];
+        const stream = ['q', '0.075 0.18 0.20 rg', '0 692 595 150 re f', 'Q', '1 1 1 rg', 'BT /F2 18 Tf 54 800 Td (LDC Payroll) Tj ET', '0.72 0.95 0.80 rg', 'BT /F2 10 Tf 54 766 Td (DEMO PAYSLIP) Tj ET', '1 1 1 rg', 'BT /F2 28 Tf 54 724 Td (August 2026) Tj ET', '0.08 0.18 0.20 rg', `BT /F2 16 Tf 54 650 Td (${pdfEscape(payslipData.employee)}) Tj ET`, `BT /F1 10 Tf 54 632 Td (${pdfEscape(`${payslipData.title} - ${payslipData.id}`)}) Tj ET`, 'BT /F2 13 Tf 435 650 Td (31 Aug 2026) Tj ET', 'BT /F1 10 Tf 455 632 Td (Illustrative only) Tj ET', '0.90 0.93 0.92 RG 54 610 m 541 610 l S'];
+        const headings = { 0: 'EARNINGS', 4: 'EMPLOYEE DEDUCTION', 6: 'EMPLOYER CONTRIBUTION (NOT DEDUCTED FROM PAY)' };
+        let y = 578;
+        rows.forEach((row, index) => {
+          if (headings[index]) { stream.push(`0.38 0.47 0.48 rg BT /F2 8 Tf 54 ${y} Td (${headings[index]}) Tj ET`); y -= 22; }
+          const total = index === 5;
+          stream.push(`0.18 0.30 0.31 rg BT /${total ? 'F2' : 'F1'} ${total ? 16 : 11} Tf 54 ${y} Td (${pdfEscape(row[0])}) Tj ET`);
+          stream.push(`0.18 0.30 0.31 rg BT /${total ? 'F2' : 'F1'} ${total ? 16 : 11} Tf 412 ${y} Td (${pdfEscape(row[1])}) Tj ET`);
+          if (index === 3 || index === 4 || index === 5) stream.push(`0.90 0.93 0.92 RG 54 ${y - 12} m 541 ${y - 12} l S`);
+          y -= total ? 39 : 28;
+        });
+        stream.push('0.42 0.50 0.51 rg BT /F1 8 Tf 54 96 Td (Demo calculation using configured KWSP rates only. Not a statutory-compliant payslip or payment record.) Tj ET');
+        const streamText = stream.join('\n');
+        const objects = [
+          '<< /Type /Catalog /Pages 2 0 R >>',
+          '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+          '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>',
+          `<< /Length ${streamText.length} >>\nstream\n${streamText}\nendstream`,
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+          '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'
+        ];
+        let pdf = '%PDF-1.4\n'; const offsets = [0];
+        objects.forEach((object, index) => { offsets.push(pdf.length); pdf += `${index + 1} 0 obj\n${object}\nendobj\n`; });
+        const xref = pdf.length; pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map(offset => String(offset).padStart(10, '0') + ' 00000 n ').join('\n')}\ntrailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+        const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+        const link = document.createElement('a'); link.href = url; link.download = 'LDC-Demo-Payslip-Aisha-Malik-August-2026.pdf'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('Demo payslip PDF generated.');
+      }
+      function showAttendance() { openModal(`${modalHeader('Attendance', 'August record')}<p class="intro">Your month is confirmed through 21 August. Attendance is presented as a simple prototype record.</p><div class="success-panel"><b>✓ 21 working days confirmed</b><br>Last updated: 21 Aug 2026, 6:10 PM</div><div class="form-actions"><button class="btn" data-close-modal>Done</button></div>`); }
+      function showLeave() { openModal(`${modalHeader('Leave request', 'Plan time away')}<p class="intro">Submit a demo annual-leave request for your manager’s review.</p><form id="leaveForm"><div class="field"><label>Start date</label><input name="leaveStart" required type="date" value="2026-08-27"></div><div class="field"><label>End date</label><input name="leaveEnd" required type="date" value="2026-08-28"></div><div class="field"><label>Leave type</label><select name="leaveType"><option>Annual leave</option><option>Emergency leave</option><option>Unpaid leave</option></select></div><div class="form-actions"><button class="btn secondary" type="button" data-close-modal>Cancel</button><button class="btn" type="submit">Submit request</button></div></form>`); $('#leaveForm').onsubmit = e => { e.preventDefault(); const data = sanitisePayrollForm(e.currentTarget); if (!data.leaveStart || !data.leaveEnd || !data.leaveType) return toast('Please enter valid leave details.'); closeModal(); toast('Leave request submitted for review.'); }; }
+      function showMC() { openModal(`${modalHeader('Medical certificate', 'Submit your MC')}<p class="intro">Attach a file and note the medical leave date. This demo does not store uploaded documents.</p><form id="mcForm"><div class="field"><label>MC date</label><input name="mcDate" required type="date" value="2026-08-18"></div><div class="field"><label>Attachment</label><input name="mcAttachment" type="file" accept="image/*,.pdf"></div><div class="form-actions"><button class="btn secondary" type="button" data-close-modal>Cancel</button><button class="btn" type="submit">Submit MC</button></div></form>`); $('#mcForm').onsubmit = async e => { e.preventDefault(); const data = sanitisePayrollForm(e.currentTarget); if (!data.mcDate) return toast('Please enter a valid MC date.'); state.mcCount += 1; await persistSecurePayrollState(); renderStoredState(); closeModal(); toast('MC submission received for HR review.'); }; }
+      function showOT() { openModal(`${modalHeader('Overtime', 'Log overtime')}<p class="intro">Enter approved overtime for the August payroll period.</p><form id="otForm"><div class="field"><label>Overtime date</label><input name="overtimeDate" required type="date" value="2026-08-22"></div><div class="field"><label>Hours</label><input required name="overtimeHours" type="number" min=".5" max="24" step=".5" value="2"></div><div class="field"><label>Reason</label><select name="overtimeReason"><option>Client delivery support</option><option>Month-end operations</option><option>Event support</option></select></div><div class="form-actions"><button class="btn secondary" type="button" data-close-modal>Cancel</button><button class="btn" type="submit">Submit overtime</button></div></form>`); $('#otForm').onsubmit = async e => { e.preventDefault(); const data = sanitisePayrollForm(e.currentTarget); if (!data.overtimeDate || data.overtimeHours === null || data.overtimeHours === 0 || !data.overtimeReason) return toast('Please enter valid overtime details.'); state.ot = Math.round((state.ot + data.overtimeHours) * 2) / 2; await persistSecurePayrollState(); renderStoredState(); closeModal(); toast('Overtime submitted. It will appear in HR review.'); }; }
+      function reviewPerson(person) { const isReady = ['Daniel Wong','Nur Farah'].includes(person); const detail = { 'Aisha Malik':'MC submitted on 18 Aug overlaps with a present attendance mark.', 'Ali Rahman':'Overtime is 72% above the 3-month average.', 'Mei Ling Tan':'August attendance confirmation has not been submitted.', 'Daniel Wong':'All August payroll inputs are complete.', 'Nur Farah':'All August payroll inputs are complete.' }[person]; openModal(`${modalHeader('Employee review', encodeHtml(person))}<p class="intro">${detail} Review action below updates the prototype review queue only.</p><form id="reviewForm"><div class="field"><label>Review status</label><select name="reviewStatus"><option ${isReady ? 'selected':''}>Ready for payroll</option><option ${!isReady ? 'selected':''}>Needs follow-up</option><option>Waiting for employee</option></select></div><div class="field"><label>Demo adjustment note</label><input name="adjustmentNote" maxlength="160" placeholder="Optional note for the audit trail"></div><div class="form-actions"><button class="btn secondary" type="button" data-close-modal>Cancel</button><button class="btn" type="submit">Save review</button></div></form>`); $('#reviewForm').onsubmit = async e => { e.preventDefault(); const data = sanitisePayrollForm(e.currentTarget); if (!data.reviewStatus) return toast('Please choose a valid review status.'); state.resolved.add(person); await persistSecurePayrollState(); updateHR(); closeModal(); toast(`${person}'s review was saved.`); }; }
+      function updateHR() { const resolved = [...state.resolved].filter(p => ['Aisha Malik','Ali Rahman','Mei Ling Tan'].includes(p)).length; const ready = 79 + resolved; const review = Math.max(6 - resolved, 0); const issues = Math.max(2 - [...state.resolved].filter(p => ['Aisha Malik','Ali Rahman'].includes(p)).length, 0); $('#readyCount').textContent = ready; $('#reviewCount').textContent = review; $('#issueCount').textContent = issues; const pct = ((ready / 87) * 100).toFixed(1); $('#readyHelp').textContent = `${pct}% complete`; $('#progressText').textContent = `${pct}%`; $('#progressBar').style.width = `${pct}%`; $('#payrollTitle').textContent = state.finalised ? 'Payroll finalised for August' : `${ready} of 87 employees ready`; $('#payrollDescription').textContent = state.finalised ? 'Demo payroll cycle has been locked. No payment or statutory submission has been made.' : review ? `Resolve the remaining records before finalisation. Our demo audit has highlighted ${issues} issue${issues === 1 ? '' : 's'} requiring attention.` : 'All demo review items are resolved. You can finalise this illustrative payroll cycle.';
+        $$('#employeeTable tr').forEach(row => { const person = row.dataset.person; if (state.resolved.has(person)) { row.children[1].innerHTML = '<span class="state good">Ready</span>'; row.querySelector('.text-btn').textContent = 'View'; } });
+        if (state.finalised) { $('#finaliseBtn').textContent = '✓ Payroll finalised'; $('#finaliseBtn').disabled = true; $('#finaliseBtn').style.opacity = '.75'; $('#auditPanel').innerHTML = `<div class="panel-top"><div><div class="tiny" style="color:var(--mint)">Demo audit complete</div><h2>August is locked.</h2></div><span style="font-size:20px">✓</span></div><p class="panel-sub" style="color:#B5C8C4;line-height:1.6">The demo payroll has been finalised. There is no real payment file or statutory submission associated with this action.</p><div class="success-panel">✓ Demo cycle finalised successfully</div>`; }
+      }
+      function finalise() { const unresolved = ['Aisha Malik','Ali Rahman','Mei Ling Tan'].filter(p => !state.resolved.has(p)); openModal(`${modalHeader('Finalise demo payroll', 'Ready to lock August?')}<p class="intro">This action is simulated. It does not produce a payment, statutory filing, bank file or compliant payslip.</p>${unresolved.length ? `<div class="success-panel" style="background:#FFF4D8;color:#795B1D"><b>${unresolved.length} review item${unresolved.length > 1 ? 's are' : ' is'} still open.</b><br>You can finalise this demo anyway to explore the workflow.</div>` : '<div class="success-panel"><b>All visible review items are resolved.</b><br>This will lock the illustrative August demo cycle.</div>'}<div class="form-actions"><button class="btn secondary" data-close-modal>Cancel</button><button class="btn mint" id="confirmFinalise">Finalise demo payroll</button></div>`); $('#confirmFinalise').onclick = async () => { state.finalised = true; await persistSecurePayrollState(); updateHR(); closeModal(); toast('Demo payroll finalised — no payment was made.'); }; }
+      function filter() { toast('Prototype filter: displaying the review queue first.'); }
+      $('#signInForm').addEventListener('submit', signIn);
+      $('#setupAccountBtn').addEventListener('click', showSetupAccount);
+      showAuthStep();
+      document.addEventListener('click', e => { const role = e.target.closest('[data-role]'); if (role) return showRole(role.dataset.role); const action = e.target.closest('[data-action]'); if (action) { const fn = { logout, payslip:showPayslip, attendance:showAttendance, leave:showLeave, mc:showMC, ot:showOT, downloadPayslip:generatePayslipPdf, finalise, reviewFirst:() => { $('#auditPanel').scrollIntoView({behavior:'smooth',block:'center'}); toast('Audit exceptions highlighted.'); }, filter }[action.dataset.action]; if (fn) return fn(); } const review = e.target.closest('[data-action="review"]'); if (review) return reviewPerson(review.dataset.person); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    </script>
+  </body>
+</html>
